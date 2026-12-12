@@ -431,16 +431,18 @@
 end)
 
 hook.Add("Think", "TrackPillCostumes_job", function()
-    for _, ent in ipairs(ents.FindByClass("pill_ent_costume")) do
-        if !IsValid(ent) then continue end
+    -- lista mantida pelo pill base (sem varrer todas as entidades a cada Think)
+    local costumes = pk_pills.getCostumes and pk_pills.getCostumes() or ents.FindByClass("pill_ent_costume")
+    for i = 1, #costumes do
+        local ent = costumes[i]
+        local think = IsValid(ent) and ent.formTable and ent.formTable.think_n_job
+        if not think then continue end -- só quem usa esta pill paga o custo
+
         local ply = ent:GetPillUser()
         local puppet = ent:GetPuppet()
-
         if not IsValid(puppet) or not IsValid(ply) then continue end
 
-        if ent.formTable.think_n_job then
-            ent.formTable.think_n_job(ply, ent)
-        end
+        think(ply, ent)
     end
 end)
 
@@ -580,7 +582,7 @@ else
             if ( pillentity:GetNWInt('Fwallhaks', 0) >= CurTime() ) then
                 local entities = {}
 
-                for _, ent in ipairs(ents.GetAll()) do
+                for _, ent in ipairs(pk_pills.getLivingEnts and pk_pills.getLivingEnts() or ents.GetAll()) do
                     if IsValid(ent) then
                         if ent:IsPlayer() or ent:IsNPC() or ent:IsNextBot() then
                             if ent == ply then continue end 
@@ -1109,17 +1111,5 @@ end)
 
 
 
-    hook.Add("Think", "TrackPillCostumesjob", function()
-    for i, ent in ipairs(ents.FindByClass("pill_ent_costume")) do
-        if !IsValid(ent) then continue end
-        local ply = ent:GetPillUser()
-        local puppet = ent:GetPuppet()
-
-        if not IsValid(puppet) or not IsValid(ply) then continue end
-
-        if ent.formTable.think_n_job then
-            ent.formTable.think_n_job(ply, ent)
-        end
-    end
-end)
+    -- hook duplicado "TrackPillCostumesjob" removido: think_n_job rodava 2x por Think
 
