@@ -820,6 +820,7 @@ pk_pills.packStart("job","job","icon/JOBICON.png")
 pk_pills.register("pill_job",{
 
     printName="Job Application",
+    hnsHitbox = {}, -- Hitbox API: caixa = hull da pill (tiros redirecionados)
 	
     model="models/blast/Job_application.mdl",
 	
